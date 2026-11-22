@@ -2,6 +2,13 @@ import allure
 import pytest
 from selenium import webdriver
 
+@pytest.fixture
+def api_client() → BoardApi:
+    DataProvider().get_token()
+    return BoardApi(
+        ConfigProvider().get("api", "base_url"),
+        DataProvider().get_token()
+    )
 
 @pytest.fixture
 def browser():
