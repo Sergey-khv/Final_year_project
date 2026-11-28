@@ -1,3 +1,4 @@
+import allure
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support.wait import WebDriverWait
@@ -11,27 +12,25 @@ class AuthPage:
         self.__driver = driver
         self.__wait = WebDriverWait(driver, 10)
 
+    @allure.step("Открыть страницу авторизации")
     def go(self):
-        # Открываем страницу входа
         self.__driver.get(self.__url)
 
+    @allure.step("Авторизоваться: email={email}")
     def login_as(self, email: str, password: str):
-        # 1. Ждём появления поля ввода email
-        #    Используем type='email', так как ID элементов могут быть динамическими
+        # 1. Поле email
         email_input = self.__wait.until(
             EC.visibility_of_element_located((By.CSS_SELECTOR, "input[type='email']"))
         )
         email_input.clear()
         email_input.send_keys(email)
 
-        # 2. Пытаемся сразу найти поле пароля
-        #    Если его нет — значит, вход разбит на два шага, и нужно нажать «Далее»
+        # 2. Поле пароля: если не появилось за 3 сек — вход двухшаговый, жмём «Далее»
         try:
-            password_input = self.__wait.until(
+            password_input = WebDriverWait(self.__driver, 3).until(
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "input[type='password']"))
             )
         except Exception:
-            # Поле пароля не появилось сразу — нажимаем кнопку перехода к следующему шагу
             submit_btn = self.__wait.until(
                 EC.element_to_be_clickable(
                     (By.XPATH,
@@ -40,7 +39,6 @@ class AuthPage:
                 )
             )
             submit_btn.click()
-            # Теперь ждём поле пароля
             password_input = self.__wait.until(
                 EC.visibility_of_element_located((By.CSS_SELECTOR, "input[type='password']"))
             )
@@ -48,9 +46,7 @@ class AuthPage:
         password_input.clear()
         password_input.send_keys(password)
 
-        # 3. Нажимаем финальную кнопку входа
-        #    Кнопка — это div внутри form с классами cursor-pointer/select-none/relative,
-        #    а не button[type='submit'], поэтому ищем по CSS-селектору
+        # 3. Финальная кнопка входа (div внутри form)
         login_btn = self.__wait.until(
             EC.element_to_be_clickable(
                 (By.CSS_SELECTOR, "form div.cursor-pointer.select-none.relative")
@@ -58,10 +54,8 @@ class AuthPage:
         )
         login_btn.click()
 
-        # 4. Ждём завершения входа — проверяем, что URL изменился
-        #    (можно заменить на ожидание конкретного элемента личного кабинета)
+        # 4. Подтверждение входа — URL уходит со страницы логина на /team/
         self.__wait.until(EC.url_contains("/team/"))
 
     def get_current_url(self):
-        # Возвращаем текущий URL драйвера
         return self.__driver.current_url

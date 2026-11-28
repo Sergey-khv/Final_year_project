@@ -1,6 +1,7 @@
 import json
 import os
 
+
 class DataProvider:
 
     def __init__(self) -> None:

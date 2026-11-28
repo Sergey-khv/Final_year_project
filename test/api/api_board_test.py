@@ -1,27 +1,61 @@
+import allure
+import pytest
+
 from api.BoardApi import BoardApi
+from testdata.Dataprovider import DataProvider
 
-def test_get_boards():
-    api = BoardApi("https://api.trello.com/1")
-    board_list = api.get_all_boards_by_org_id("ID организации")
-    print(board_list)
 
-def test_create_board():
-    api = BoardApi("https://api.trello.com/1")
-    board_list_before = api.get_all_boards_by_org_id("ID организации").get("boards")
+@pytest.fixture
+def project_id() -> str:
+    return DataProvider().get("projectId")
 
-    resp = api.create_board("Test board")
-    print(resp)
-    board_list_after = api.get_all_boards_by_org_id("ID организации").get("boards")
 
-    assert len(board_list_after) - len(board_list_before) == 1
+def test_get_boards(api_client: BoardApi, project_id: str):
+    with allure.step("Запросить список досок проекта"):
+        boards = api_client.get_all_boards_by_project(project_id)
+    with allure.step("Проверить, что ответ — список"):
+        assert isinstance(boards, list), f"Ожидался list, получен {type(boards)}"
 
-def test_delete_board():
-    api = BoardApi("https://api.trello.com/1")
-    board_list_before = api.get_all_boards_by_org_id("ID организации").get("boards")
 
-    resp = api.delete_board_by_id("id")
-    print(resp)
+def test_create_board(api_client: BoardApi, project_id: str):
+    title = "Test board"
 
-    board_list_after = api.get_all_boards_by_org_id("id").get("boards")
+    with allure.step("Получить список досок до создания"):
+        count_before = len(api_client.get_all_boards_by_project(project_id))
 
-    assert len(board_list_before) - len(board_list_after) == 1
+    with allure.step(f"Создать доску '{title}'"):
+        resp = api_client.create_board(title, project_id)
+        board_id = resp.get("id")
+        assert board_id is not None, f"Нет id в ответе: {resp}"
+
+    with allure.step("Получить список досок после создания"):
+        count_after = len(api_client.get_all_boards_by_project(project_id))
+
+    with allure.step(f"Проверить: было {count_before}, стало {count_after}"):
+        assert count_after - count_before == 1, (
+            f"Ожидалось +1 доска, было {count_before}, стало {count_after}"
+        )
+
+    with allure.step("Удалить созданную доску (cleanup)"):
+        api_client.delete_board_by_id(board_id)
+
+
+def test_delete_board(api_client: BoardApi, project_id: str):
+    with allure.step("Создать доску для удаления"):
+        resp = api_client.create_board("Board to delete", project_id)
+        board_id = resp.get("id")
+        assert board_id is not None, f"Нет id в ответе: {resp}"
+
+    with allure.step("Получить список досок до удаления"):
+        count_before = len(api_client.get_all_boards_by_project(project_id))
+
+    with allure.step(f"Удалить доску {board_id}"):
+        api_client.delete_board_by_id(board_id)
+
+    with allure.step("Получить список досок после удаления"):
+        count_after = len(api_client.get_all_boards_by_project(project_id))
+
+    with allure.step(f"Проверить: было {count_before}, стало {count_after}"):
+        assert count_before - count_after == 1, (
+            f"Ожидалось -1 доска, было {count_before}, стало {count_after}"
+        )
