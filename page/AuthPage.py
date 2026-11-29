@@ -54,8 +54,18 @@ class AuthPage:
         )
         login_btn.click()
 
-        # 4. Подтверждение входа — URL уходит со страницы логина на /team/
+        # 4. Подтверждение входа — ждём, что URL ушёл со страницы логина
         self.__wait.until(EC.url_contains("/team/"))
+
+        # 5. Переход на страницу настроек, где появляется аватар
+        self.__driver.get("https://ru.yougile.com/team/settings-account")
+
+        # 6. Ждём появления аватара (элемент MainPage)
+        self.__wait.until(
+            EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, '[data-testid="header-member-menu-avatar"]')
+            )
+        )
 
     def get_current_url(self):
         return self.__driver.current_url
