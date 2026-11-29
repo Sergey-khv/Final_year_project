@@ -14,7 +14,7 @@ class BoardApi:
         }
 
     def get_all_boards_by_project(self, project_id: str) -> list:
-        """Список неудалённых досок проекта (content из пагинированного ответа)."""
+        """Список неудалённых досок проекта."""
         path = f"{self.base_url}/boards"
         params = {"projectId": project_id}
         resp = requests.get(path, headers=self._headers(), params=params)
@@ -28,16 +28,32 @@ class BoardApi:
     def create_board(self, title: str, project_id: str) -> dict:
         """Создать доску в проекте."""
         path = f"{self.base_url}/boards"
-        body = {
-            "title": title,
-            "projectId": project_id,
-        }
+        body = {"title": title, "projectId": project_id}
         resp = requests.post(path, headers=self._headers(), json=body)
         return resp.json()
 
     def delete_board_by_id(self, board_id: str) -> dict:
-        """Удаление доски: PUT /boards/{id} с deleted=true."""
+        """Soft-delete доски: PUT /boards/{id} с deleted=true."""
         path = f"{self.base_url}/boards/{board_id}"
         body = {"deleted": True}
         resp = requests.put(path, headers=self._headers(), json=body)
         return resp.json()
+
+    def create_column(self, title: str, board_id: str) -> dict:
+        """Создать колонку на доске."""
+        path = f"{self.base_url}/columns"
+        body = {"title": title, "boardId": board_id}
+        resp = requests.post(path, headers=self._headers(), json=body)
+        return resp.json()
+
+    def get_columns_by_board(self, board_id: str) -> list:
+        """Список неудалённых колонок доски."""
+        path = f"{self.base_url}/columns"
+        params = {"boardId": board_id}
+        resp = requests.get(path, headers=self._headers(), params=params)
+        data = resp.json()
+        if isinstance(data, dict):
+            cols = data.get("content", [])
+        else:
+            cols = data
+        return [c for c in cols if not c.get("deleted", False)]

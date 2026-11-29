@@ -1,5 +1,6 @@
 import allure
 import pytest
+import requests
 
 from api.BoardApi import BoardApi
 from testdata.Dataprovider import DataProvider
@@ -59,3 +60,20 @@ def test_delete_board(api_client: BoardApi, project_id: str):
         assert count_before - count_after == 1, (
             f"Ожидалось -1 доска, было {count_before}, стало {count_after}"
         )
+
+
+def test_get_boards_invalid_key(project_id: str):
+    """Негативный: невалидный ключ → 401 и поле error."""
+    base_url = DataProvider().get("baseUrl") or "https://ru.yougile.com/api-v2"
+    path = f"{base_url}/boards"
+    headers = {
+        "Authorization": "Bearer invalid_key_12345",
+        "Content-Type": "application/json",
+    }
+    with allure.step("GET /boards с невалидным Bearer"):
+        r = requests.get(path, headers=headers, params={"projectId": project_id})
+    with allure.step(f"Проверить статус 401, получен {r.status_code}"):
+        assert r.status_code == 401, f"Ожидался 401, получен {r.status_code}: {r.text}"
+    with allure.step("Проверить наличие поля error в ответе"):
+        body = r.json()
+        assert "error" in body, f"Нет поля error: {body}"
