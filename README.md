@@ -35,54 +35,38 @@
    }
 Ключ получается через POST /api-v2/auth/keys (email, password, companyId).
 
-Запустить тесты:
-pytest
+5. Запустить тесты:
+   pytest
 
-Сгенерировать отчёт Allure:
-allure generate allure-files -o allure-report --clean
+6. Сгенерировать отчёт Allure:
+   allure generate allure-files -o allure-report --clean
 
-Открыть отчёт:
-allure open allure-report
+7. Открыть отчёт:
+   allure open allure-report
 
-Стек
-pytest
+### Стек
+- pytest
+- selenium
+- requests
+- allure-pytest
+- configparser
+- json
 
-selenium
+### Структура
+- ./test — тесты
+- ./test/api — API-тесты (api_board_test.py, api_column_test.py)
+- ./test/ui — UI-тесты (auth_test.py)
+- conftest.py — фикстуры (api_client, browser)
+- ./page — Page Object (AuthPage.py, MainPage.py)
+- ./api — хелперы API (BoardApi.py)
+- ./configuration — провайдер настроек (ConfigProvider.py)
+- ./testdata — провайдер данных (Dataprovider.py; читает test_data.json)
+- ./test_config.ini — настройки для тестов ([api] base_url)
+- ./pytest.ini — конфигурация pytest (testpaths, pythonpath, alluredir)
+- ./requirements.txt — зависимости
+- ./.gitignore — исключения (в т.ч. test_data.json, allure-files/, .venv/)
 
-requests
-
-allure-pytest
-
-configparser
-
-json
-
-Структура
-./test — тесты
-
-./test/api — API-тесты (api_board_test.py, api_column_test.py)
-
-./test/ui — UI-тесты (auth_test.py)
-
-conftest.py — фикстуры (api_client, browser)
-
-./page — Page Object (AuthPage.py, MainPage.py)
-
-./api — хелперы API (BoardApi.py)
-
-./configuration — провайдер настроек (ConfigProvider.py)
-
-./testdata — провайдер данных (Dataprovider.py; читает test_data.json)
-
-./test_config.ini — настройки для тестов ([api] base_url)
-
-./pytest.ini — конфигурация pytest (testpaths, pythonpath, alluredir)
-
-./requirements.txt — зависимости
-
-./.gitignore — исключения (в т.ч. test_data.json, allure-files/, .venv/)
-
-Примечания
+### Примечания
 test_data.json содержит секреты (API-ключ, пароль) и не коммитится. Создаётся локально по шаблону из шага 4.
 
 Удаление доски в YouGile — soft-delete (PUT /boards/{id} с {"deleted": true}); список досок фильтруется по deleted=false.
