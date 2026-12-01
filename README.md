@@ -25,12 +25,12 @@
 4. Подготовить `test_data.json` в корне проекта (в git не хранится, см. `.gitignore`):
    ```json
    {
-       "key": "<API-ключ YouGile>",
-       "email": "<email>",
-       "password": "<пароль>",
-       "username": "<имя>",
-       "companyId": "<UUID компании>",
-       "projectId": "<UUID проекта>",
+       "key": "IQ4040KG8p36q86PD8cKSM6dOcF8A40VYezk9X0bEGMmijHHAAaubTCXEXh4mYm4",
+       "email": "paray@mail.ru",
+       "password": "w9wfFjGf6!pDfS8",
+       "username": "Сергей",
+       "companyId": "0909e8f1-7a10-401a-abaa-be1a8bdc25b1",
+       "projectId": "74fd3706-1e27-48a1-9167-4ba283139b03",
        "baseUrl": "https://ru.yougile.com/api-v2"
    }
 Ключ получается через POST /api-v2/auth/keys (email, password, companyId).
@@ -91,9 +91,5 @@ test_data.json содержит секреты (API-ключ, пароль) и �
 
 Allure-артефакты (allure-files/, allure-report/) в git не коммитятся.
 
-repomix-output.md — артефакт анализа, в git не коммитится.
-
-Полезные ссылки
-Подсказка по markdown
-
-pip freeze
+### Полезные ссылки
+- [Подсказка по markdown](https://www.markdownguide.org/basic-syntax/)
