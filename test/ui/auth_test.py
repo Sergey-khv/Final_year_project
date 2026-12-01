@@ -9,24 +9,46 @@ def test_auth(browser):
     password = DataProvider().get("password")
 
     auth_page = AuthPage(browser)
-
     with allure.step("Открыть главную страницу YouGile"):
         auth_page.go()
-
     with allure.step("Нажать «Войти»"):
         auth_page.click_sign_in()
-
     with allure.step("Авторизоваться"):
         auth_page.login_as(email, password)
-
+    with allure.step("Дождаться успешного входа"):
+        auth_page.wait_logged_in()
     with allure.step("Открыть «Мой профиль»"):
         auth_page.open_my_profile()
-
     with allure.step("Дождаться загрузки аватара"):
         auth_page.wait_avatar()
+    with allure.step("Проверить URL /team/settings-account"):
+        assert "/team/settings-account" in auth_page.get_current_url()
 
-    with allure.step("Проверить, что открыта страница настроек аккаунта"):
-        current_url = auth_page.get_current_url()
-        assert "/team/settings-account" in current_url, (
-            f"Ожидалась /team/settings-account, получен {current_url}"
+
+def test_auth_redirects_to_team(browser):
+    """После входа URL содержит /team/."""
+    email = DataProvider().get("email")
+    password = DataProvider().get("password")
+    auth_page = AuthPage(browser)
+    with allure.step("Открыть лендинг и войти"):
+        auth_page.go()
+        auth_page.click_sign_in()
+        auth_page.login_as(email, password)
+        auth_page.wait_logged_in()
+    with allure.step("Проверить, что URL содержит /team/"):
+        assert "/team/" in auth_page.get_current_url()
+
+
+def test_auth_invalid_password(browser):
+    """Негативный: неверный пароль — форма логина остаётся."""
+    email = DataProvider().get("email")
+    auth_page = AuthPage(browser)
+    with allure.step("Открыть лендинг и нажать «Войти»"):
+        auth_page.go()
+        auth_page.click_sign_in()
+    with allure.step("Ввести неверный пароль"):
+        auth_page.login_as(email, "wrong_password_12345")
+    with allure.step("Проверить, что форма логина всё ещё отображается"):
+        assert auth_page.is_login_form_displayed(), (
+            "Ожидалась форма логина после неверного пароля"
         )

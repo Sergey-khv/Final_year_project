@@ -77,3 +77,16 @@ def test_get_boards_invalid_key(project_id: str):
     with allure.step("Проверить наличие поля error в ответе"):
         body = r.json()
         assert "error" in body, f"Нет поля error: {body}"
+
+
+@pytest.mark.parametrize("title", ["Board A", "Board B"])
+def test_create_board_parametrized(
+    api_client: BoardApi, project_id: str, title: str
+):
+    """Параметризованный тест создания досок с разными названиями."""
+    with allure.step(f"Создать доску '{title}'"):
+        resp = api_client.create_board(title, project_id)
+        board_id = resp.get("id")
+        assert board_id is not None, f"Нет id в ответе: {resp}"
+    with allure.step("Удалить доску (cleanup)"):
+        api_client.delete_board_by_id(board_id)

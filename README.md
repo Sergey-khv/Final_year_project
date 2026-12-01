@@ -10,18 +10,29 @@
 - REST API: https://ru.yougile.com/api-v2
 
 ### Покрытие
-- UI: авторизация (лендинг → «Войти» → форма → /team/ → «Мой профиль» → данные аккаунта).
-- API: доски (список, создание, soft-delete), колонки (создание, список).
-- API (негативный): невалидный ключ → 401 + поле `error`.
+**UI-тесты (Selenium + Page Object):**
+- Авторизация: лендинг → «Войти» → форма → /team/ → «Мой профиль» → аватар.
+- Редирект на /team/ после входа.
+- Негативный вход: неверный пароль — форма логина остаётся.
+- Переход в настройки аккаунта (/team/settings-account).
+- Переход на страницу проектов (/team/).
+
+**API-тесты (Requests):**
+- Доски: список (фильтр projectId, только неудалённые), создание, soft-delete.
+- Колонки: создание, список.
+- Негативный: невалидный ключ → 401 + поле `error`.
+- Параметризованное создание досок (pytest.mark.parametrize).
+- Данные пользователя (get_me) — проверка через API.
 
 ### Шаги
 1. Склонировать проект:
    `git clone https://github.com/Sergey-khv/Final_year_project.git`
 2. Создать и активировать виртуальное окружение:
-   - Windows: `python -m venv .venv.venv\Scripts\activate`
+   - Windows: `python -m venv .venv .venv\Scripts\activate`
    - Linux/macOS: `python3 -m venv .venv source .venv/bin/activate`
 3. Установить зависимости:
    `pip3 install -r requirements.txt`
+
 4. Подготовить `test_data.json` в корне проекта (в git не хранится, см. `.gitignore`):
    ```json
    {
@@ -51,29 +62,25 @@
 - allure-pytest
 - configparser
 - json
+- flake8
 
 ### Структура
 - ./test — тесты
-- ./test/api — API-тесты (api_board_test.py, api_column_test.py)
-- ./test/ui — UI-тесты (auth_test.py)
-- conftest.py — фикстуры (api_client, browser)
-- ./page — Page Object (AuthPage.py, MainPage.py)
+- ./test/api — API-тесты:
+- api_board_test.py — доски (get/create/delete, негативный 401, параметризация)
+- api_column_test.py — колонки (create/get)
+- ./test/ui — UI-тесты:
+- auth_test.py — авторизация (3 теста)
+- account_test.py — настройки, проекты, данные через API (3 теста)
+- conftest.py — фикстуры (api_client — scope="session", browser)
+- ./page — Page Object:
+- AuthPage.py — авторизация
+- MainPage.py — главная, настройки, проекты
 - ./api — хелперы API (BoardApi.py)
 - ./configuration — провайдер настроек (ConfigProvider.py)
-- ./testdata — провайдер данных (Dataprovider.py; читает test_data.json)
+- ./testdata — провайдер данных (Dataprovider.py, читает test_data.json)
 - ./test_config.ini — настройки для тестов ([api] base_url)
 - ./pytest.ini — конфигурация pytest (testpaths, pythonpath, alluredir)
+- ./.flake8 — конфигурация flake8 (max-line-length = 120)
 - ./requirements.txt — зависимости
-- ./.gitignore — исключения (в т.ч. test_data.json, allure-files/, .venv/)
-
-### Примечания
-test_data.json содержит секреты (API-ключ, пароль) и не коммитится. Создаётся локально по шаблону из шага 4.
-
-Удаление доски в YouGile — soft-delete (PUT /boards/{id} с {"deleted": true}); список досок фильтруется по deleted=false.
-
-Лимит API — 50 запросов/мин на компанию.
-
-Allure-артефакты (allure-files/, allure-report/) в git не коммитятся.
-
-### Полезные ссылки
-- [Подсказка по markdown](https://www.markdownguide.org/basic-syntax/)
+- ./.gitignore — исключения (test_data.json, allure-files/, allure-report/, repomix-output.md, .venv/)

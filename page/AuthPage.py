@@ -7,26 +7,18 @@ from selenium.webdriver.support import expected_conditions as EC
 
 class AuthPage:
 
-    # Кнопка «Войти» на лендинге
-    SIGN_IN_BTN = (
-        By.CSS_SELECTOR,
-        "a.sign-in-button"
-    )
-    # Поля ввода
+    SIGN_IN_BTN = (By.CSS_SELECTOR, "a.sign-in-button")
     EMAIL_INPUT = (By.CSS_SELECTOR, "input[type='email']")
     PASSWORD_INPUT = (By.CSS_SELECTOR, "input[type='password']")
-    # Финальная кнопка входа в форме
     LOGIN_BTN = (
         By.XPATH,
         '//*[@id="root"]/div/div/div[1]/div/div[1]/form/div[3]/div'
     )
-    # Пункт «Мой профиль» в боковом меню
     MY_PROFILE_BTN = (
         By.XPATH,
         "//div[contains(@class,'truncate') and contains(@class,'ml-6') "
         "and contains(@class,'text-14') and normalize-space()='Мой профиль']"
     )
-    # Аватар на странице настроек аккаунта
     AVATAR = (
         By.CSS_SELECTOR,
         "#loggedin-container > div.loggedin-below.loggedin-page--settings-account.appear > "
@@ -42,25 +34,22 @@ class AuthPage:
         self.__wait = WebDriverWait(driver, 15)
 
     @allure.step("Открыть главную страницу YouGile")
-    def go(self):
+    def go(self) -> None:
         self.__driver.get(self.__url)
 
     @allure.step("Нажать кнопку «Войти» на лендинге")
-    def click_sign_in(self):
-        # JS-клик: обходит перекрытие элемента навигацией
+    def click_sign_in(self) -> None:
         btn = self.__wait.until(EC.presence_of_element_located(self.SIGN_IN_BTN))
         self.__driver.execute_script("arguments[0].click();", btn)
 
     @allure.step("Авторизоваться: email={email}")
-    def login_as(self, email: str, password: str):
-        # 1. Email
+    def login_as(self, email: str, password: str) -> None:
         email_input = self.__wait.until(
             EC.visibility_of_element_located(self.EMAIL_INPUT)
         )
         email_input.clear()
         email_input.send_keys(email)
 
-        # 2. Пароль (если форма двухшаговая — сначала «Далее»)
         try:
             password_input = WebDriverWait(self.__driver, 3).until(
                 EC.visibility_of_element_located(self.PASSWORD_INPUT)
@@ -81,7 +70,6 @@ class AuthPage:
         password_input.clear()
         password_input.send_keys(password)
 
-        # 3. Финальная кнопка входа — XPath + fallback через JS
         login_btn = self.__wait.until(
             EC.presence_of_element_located(self.LOGIN_BTN)
         )
@@ -92,20 +80,31 @@ class AuthPage:
         except Exception:
             self.__driver.execute_script("arguments[0].click();", login_btn)
 
-        # 4. Дождаться загрузки /team/
+    @allure.step("Дождаться успешного входа (/team/)")
+    def wait_logged_in(self) -> None:
         self.__wait.until(EC.url_contains("/team/"))
         self.__wait.until(
             EC.presence_of_element_located((By.ID, "loggedin-container"))
         )
 
+    @allure.step("Проверить, что форма логина отображается")
+    def is_login_form_displayed(self) -> bool:
+        try:
+            WebDriverWait(self.__driver, 3).until(
+                EC.visibility_of_element_located(self.EMAIL_INPUT)
+            )
+            return True
+        except Exception:
+            return False
+
     @allure.step("Открыть «Мой профиль»")
-    def open_my_profile(self):
+    def open_my_profile(self) -> None:
         btn = self.__wait.until(EC.element_to_be_clickable(self.MY_PROFILE_BTN))
         btn.click()
 
     @allure.step("Дождаться загрузки аватара на странице настроек")
-    def wait_avatar(self):
+    def wait_avatar(self) -> None:
         self.__wait.until(EC.visibility_of_element_located(self.AVATAR))
 
-    def get_current_url(self):
+    def get_current_url(self) -> str:
         return self.__driver.current_url
