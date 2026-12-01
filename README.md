@@ -1,37 +1,5 @@
 # Final_year_project
 
-## Шаблон для автоматизации тестирования на python
-
-### Шаги
-1. Склонировать проект 'git clone https://github.com/Sergey-khv/Final_year_project.git
-2. Установить зависимости 'pip3 install -r requirements.txt'
-3. Запустить тесты 'pytest'
-4. Сгенерировать отчет 'allure generate allure-files -o allure-report'
-5. Открыть отчет 'allure open allure-report'
-
-### Стек:
-- pytest
-- selenium
-- requests
-- allure
-- configparser
-- json
-
-### Структура:
-- ./test - тесты
-- ./page - описание страниц
-- ./api - хелперы для работы с API
-- ./configuration - провайдер настроек
-   - test_config.ini - настройки для тестов
-- ./testdata - провайдер настроек данных
-   - test_data.json
-
-### Полезные ссылки
-- [Подсказка по markdown](https://www.markdownguide.org/basic-syntax/)
-- [pip freeze] (https://pip.pypa.io/en/stable/cli/pip_freeze/)
-
-# Final_year_project
-
 ## Автоматизация тестирования YouGile (UI + API)
 
 Учебный проект: автотесты для системы управления проектами YouGile.
@@ -65,3 +33,67 @@
        "projectId": "<UUID проекта>",
        "baseUrl": "https://ru.yougile.com/api-v2"
    }
+Ключ получается через POST /api-v2/auth/keys (email, password, companyId).
+
+Запустить тесты:
+pytest
+
+Сгенерировать отчёт Allure:
+allure generate allure-files -o allure-report --clean
+
+Открыть отчёт:
+allure open allure-report
+
+Стек
+pytest
+
+selenium
+
+requests
+
+allure-pytest
+
+configparser
+
+json
+
+Структура
+./test — тесты
+
+./test/api — API-тесты (api_board_test.py, api_column_test.py)
+
+./test/ui — UI-тесты (auth_test.py)
+
+conftest.py — фикстуры (api_client, browser)
+
+./page — Page Object (AuthPage.py, MainPage.py)
+
+./api — хелперы API (BoardApi.py)
+
+./configuration — провайдер настроек (ConfigProvider.py)
+
+./testdata — провайдер данных (Dataprovider.py; читает test_data.json)
+
+./test_config.ini — настройки для тестов ([api] base_url)
+
+./pytest.ini — конфигурация pytest (testpaths, pythonpath, alluredir)
+
+./requirements.txt — зависимости
+
+./.gitignore — исключения (в т.ч. test_data.json, allure-files/, .venv/)
+
+Примечания
+test_data.json содержит секреты (API-ключ, пароль) и не коммитится. Создаётся локально по шаблону из шага 4.
+
+Удаление доски в YouGile — soft-delete (PUT /boards/{id} с {"deleted": true}); список досок фильтруется по deleted=false.
+
+Лимит API — 50 запросов/мин на компанию.
+
+Allure-артефакты (allure-files/, allure-report/) в git не коммитятся.
+
+repomix-output.md — артефакт анализа, в git не коммитится.
+
+Полезные ссылки
+Подсказка по markdown
+
+pip freeze
