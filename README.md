@@ -18,8 +18,8 @@
 1. Склонировать проект:
    `git clone https://github.com/Sergey-khv/Final_year_project.git`
 2. Создать и активировать виртуальное окружение:
-   - Windows: `python -m venv .venv && .venv\Scripts\activate`
-   - Linux/macOS: `python3 -m venv .venv && source .venv/bin/activate`
+   - Windows: `python -m venv .venv.venv\Scripts\activate`
+   - Linux/macOS: `python3 -m venv .venv source .venv/bin/activate`
 3. Установить зависимости:
    `pip3 install -r requirements.txt`
 4. Подготовить `test_data.json` в корне проекта (в git не хранится, см. `.gitignore`):
