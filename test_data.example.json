@@ -1,0 +1,9 @@
+{
+    "key": "<API-ключ YouGile>",
+    "email": "<email>",
+    "password": "<пароль>",
+    "username": "<имя>",
+    "companyId": "<UUID компании>",
+    "projectId": "<UUID проекта>",
+    "baseUrl": "https://ru.yougile.com/api-v2"
+}

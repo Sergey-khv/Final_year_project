@@ -11,14 +11,20 @@ def project_id() -> str:
     return DataProvider().get("projectId")
 
 
-def test_get_boards(api_client: BoardApi, project_id: str):
+@allure.story("API: Доски")
+@allure.title("Получение списка досок проекта")
+@pytest.mark.api
+def test_get_boards(api_client: BoardApi, project_id: str) -> None:
     with allure.step("Запросить список досок проекта"):
         boards = api_client.get_all_boards_by_project(project_id)
     with allure.step("Проверить, что ответ — список"):
         assert isinstance(boards, list), f"Ожидался list, получен {type(boards)}"
 
 
-def test_create_board(api_client: BoardApi, project_id: str):
+@allure.story("API: Доски")
+@allure.title("Создание доски в проекте")
+@pytest.mark.api
+def test_create_board(api_client: BoardApi, project_id: str) -> None:
     title = "Test board"
 
     with allure.step("Получить список досок до создания"):
@@ -41,7 +47,10 @@ def test_create_board(api_client: BoardApi, project_id: str):
         api_client.delete_board_by_id(board_id)
 
 
-def test_delete_board(api_client: BoardApi, project_id: str):
+@allure.story("API: Доски")
+@allure.title("Удаление доски (soft-delete)")
+@pytest.mark.api
+def test_delete_board(api_client: BoardApi, project_id: str) -> None:
     with allure.step("Создать доску для удаления"):
         resp = api_client.create_board("Board to delete", project_id)
         board_id = resp.get("id")
@@ -62,8 +71,10 @@ def test_delete_board(api_client: BoardApi, project_id: str):
         )
 
 
-def test_get_boards_invalid_key(project_id: str):
-    """Негативный: невалидный ключ → 401 и поле error."""
+@allure.story("API: Негативные проверки")
+@allure.title("Запрос досок с невалидным ключом")
+@pytest.mark.api
+def test_get_boards_invalid_key(project_id: str) -> None:
     base_url = DataProvider().get("baseUrl") or "https://ru.yougile.com/api-v2"
     path = f"{base_url}/boards"
     headers = {
@@ -79,11 +90,13 @@ def test_get_boards_invalid_key(project_id: str):
         assert "error" in body, f"Нет поля error: {body}"
 
 
+@allure.story("API: Доски")
+@allure.title("Создание доски с названием '{title}'")
+@pytest.mark.api
 @pytest.mark.parametrize("title", ["Board A", "Board B"])
 def test_create_board_parametrized(
     api_client: BoardApi, project_id: str, title: str
-):
-    """Параметризованный тест создания досок с разными названиями."""
+) -> None:
     with allure.step(f"Создать доску '{title}'"):
         resp = api_client.create_board(title, project_id)
         board_id = resp.get("id")

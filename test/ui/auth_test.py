@@ -1,10 +1,14 @@
 import allure
+import pytest
 
 from page.AuthPage import AuthPage
 from testdata.Dataprovider import DataProvider
 
 
-def test_auth(browser):
+@allure.story("UI: Авторизация")
+@allure.title("Успешный вход и открытие профиля")
+@pytest.mark.ui
+def test_auth(browser) -> None:
     email = DataProvider().get("email")
     password = DataProvider().get("password")
 
@@ -25,8 +29,10 @@ def test_auth(browser):
         assert "/team/settings-account" in auth_page.get_current_url()
 
 
-def test_auth_redirects_to_team(browser):
-    """После входа URL содержит /team/."""
+@allure.story("UI: Авторизация")
+@allure.title("Редирект на /team/ после входа")
+@pytest.mark.ui
+def test_auth_redirects_to_team(browser) -> None:
     email = DataProvider().get("email")
     password = DataProvider().get("password")
     auth_page = AuthPage(browser)
@@ -39,8 +45,10 @@ def test_auth_redirects_to_team(browser):
         assert "/team/" in auth_page.get_current_url()
 
 
-def test_auth_invalid_password(browser):
-    """Негативный: неверный пароль — форма логина остаётся."""
+@allure.story("UI: Авторизация")
+@allure.title("Негативный вход: неверный пароль")
+@pytest.mark.ui
+def test_auth_invalid_password(browser) -> None:
     email = DataProvider().get("email")
     auth_page = AuthPage(browser)
     with allure.step("Открыть лендинг и нажать «Войти»"):
@@ -52,3 +60,4 @@ def test_auth_invalid_password(browser):
         assert auth_page.is_login_form_displayed(), (
             "Ожидалась форма логина после неверного пароля"
         )
+    

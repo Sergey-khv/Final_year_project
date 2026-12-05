@@ -11,8 +11,7 @@ def project_id() -> str:
 
 
 @pytest.fixture
-def board_for_columns(api_client: BoardApi, project_id: str):
-    """Создаёт доску под тесты колонок и удаляет после."""
+def board_for_columns(api_client: BoardApi, project_id: str) -> str:
     with allure.step("Создать доску для тестов колонок"):
         resp = api_client.create_board("Board for column tests", project_id)
         board_id = resp.get("id")
@@ -22,7 +21,10 @@ def board_for_columns(api_client: BoardApi, project_id: str):
         api_client.delete_board_by_id(board_id)
 
 
-def test_create_column(api_client: BoardApi, board_for_columns: str):
+@allure.story("API: Колонки")
+@allure.title("Создание колонки на доске")
+@pytest.mark.api
+def test_create_column(api_client: BoardApi, board_for_columns: str) -> None:
     title = "Test column"
 
     with allure.step("Получить колонки до создания"):
@@ -42,7 +44,10 @@ def test_create_column(api_client: BoardApi, board_for_columns: str):
         )
 
 
-def test_get_columns(api_client: BoardApi, board_for_columns: str):
+@allure.story("API: Колонки")
+@allure.title("Получение списка колонок доски")
+@pytest.mark.api
+def test_get_columns(api_client: BoardApi, board_for_columns: str) -> None:
     with allure.step("Запросить колонки доски"):
         cols = api_client.get_columns_by_board(board_for_columns)
     with allure.step("Проверить, что ответ — список"):
