@@ -80,7 +80,7 @@ flake8 .
 ### Структура
 - ./test — тесты
    `./test/api — API-тесты (маркер api):`
-      `- api_board_test.py — доски (get/create/delete, негативный 401, параметризация)`
+      - api_board_test.py — доски (get/create/delete, негативный 401, параметризация)
       - api_column_test.py — колонки (create/get)
       - api_user_test.py — данные пользователя (get_me)
 
