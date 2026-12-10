@@ -60,4 +60,3 @@ def test_auth_invalid_password(browser) -> None:
         assert auth_page.is_login_form_displayed(), (
             "Ожидалась форма логина после неверного пароля"
         )
-    
