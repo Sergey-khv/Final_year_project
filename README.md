@@ -10,7 +10,7 @@
 - REST API: https://ru.yougile.com/api-v2
 
 ### Документация
-- Тест-план и тест-кейсы: https://gorbunov-qa140-2skypro.yonote.ru/doc/test-plan-proekta-yonote-lV9RRTmFtl
+- Тест-план и тест-кейсы: https://gorbunov-qa140-2skypro.yonote.ru/share/ee0c92fe-3f79-44f5-aa8a-6c754c40fb84
 
 ### Покрытие
 **UI-тесты (Selenium + Page Object):**
